@@ -1,14 +1,3 @@
-<?php 
-
-require '../config/database.php';
-echo $pdo->query('SELECT COUNT(*) FROM presentations')->fetchColumn() . ' presentations' . PHP_EOL;
-
-
-?>
-
-
-
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>

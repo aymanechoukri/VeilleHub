@@ -1,3 +1,9 @@
+<?php 
+require '../config/database.php';
+$sujets = $pdo->query('SELECT sujets.titre, sujets.categorie, sujets.difficulte, formateurs.user_name FROM sujets
+INNER JOIN formateurs ON formateurs.id = sujets.formateur_id')->fetchAll();
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -26,7 +32,7 @@
         <h1>Sujets de veille</h1>
         <p class="subtitle">Les sujets proposés par l'équipe pédagogique.</p>
     </div>
-    <a class="btn" href="../sujets/create.html">+ Ajouter un sujet</a>
+    <a class="btn" href="../sujets/create.php">+ Ajouter un sujet</a>
 </div>
 
 <!-- Message de succès -->
@@ -48,11 +54,22 @@
             </tr>
         </thead>
         <tbody>
+            <?php foreach ($sujets as $sujet):?>
+            <?php 
+            $Difficulte = '';
+            if ($sujet['difficulte'] === 1) {
+                $Difficulte = 'Facile';
+            }elseif ($sujet['difficulte'] === 2) {
+                $Difficulte = 'Moyen';
+            }elseif ($sujet['difficulte'] === 3) {
+                $Difficulte = 'Difficile';
+            }
+             ?>
             <tr>
-                <td>Docker pour les débutants</td>
-                <td><span class="badge">Outils</span></td>
-                <td><span class="badge badge-green">Facile</span></td>
-                <td>Karim Alaoui</td>
+                <td><?= htmlspecialchars($sujet['titre'])?></td>
+                <td><span class="badge"><?= htmlspecialchars($sujet['categorie'])?></span></td>
+                <td><span class="badge badge-green"><?= htmlspecialchars($Difficulte)?></span></td>
+                <td><?= htmlspecialchars($sujet['user_name'])?></td>
                 <td class="actions">
                     <a class="btn btn-light btn-sm" href="../sujets/edit.html?id=1">Modifier</a>
                     <form method="post" action="#">
@@ -61,19 +78,7 @@
                     </form>
                 </td>
             </tr>
-            <tr>
-                <td>Les jointures SQL</td>
-                <td><span class="badge">Base de données</span></td>
-                <td><span class="badge badge-amber">Moyen</span></td>
-                <td>Nadia Chraibi</td>
-                <td class="actions">
-                    <a class="btn btn-light btn-sm" href="../sujets/edit.php?id=2">Modifier</a>
-                    <form method="post" action="#">
-                        <input type="hidden" name="id" value="2">
-                        <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>
-                    </form>
-                </td>
-            </tr>
+            <?php endforeach; ?>
         </tbody>
     </table>
 </section>

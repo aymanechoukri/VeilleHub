@@ -1,3 +1,42 @@
+<?php 
+require '../config/database.php';
+
+$formateurs = $pdo->query('SELECT formateurs.id, formateurs.user_name FROM formateurs')->fetchAll();
+
+
+$err = [];
+$titre = '';
+$categorie = '';
+$difficulte = '';
+$formateur_id = '';
+$description = '';
+
+if($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $titre = trim($_POST['titre'] ?? '');
+    $categorie = trim($_POST['categorie'] ?? '');
+    $difficulte = trim($_POST['difficulte'] ?? '');
+    $formateur_id = trim($_POST['formateur_id'] ?? '');
+    $description = trim($_POST['description'] ?? '');
+
+    if($titre === '') $err['titre'] = 'le titre est obligatoire.';
+    if($categorie === '') $err['categorie'] = 'le categorie est obligatoire.';
+    if($difficulte === '') $err['difficulte'] = 'le difficulte est obligatoire.';
+    if($formateur_id === '') $err['formateur_id'] = 'Veuillez sélectionner un formateur.';
+
+    if(count($err) === 0) {
+        $stmt = $pdo->prepare('INSERT INTO sujets (titre, categorie, difficulte, description, formateur_id)
+        VALUES (
+        :titre, :categorie, :difficulte, :description, :formateur_id
+        )');
+        $stmt->execute([':titre' => $titre, ':categorie' => $categorie, ':difficulte' => $difficulte, ':description' => $description, ':formateur_id' => $formateur_id]);
+        header('Location: index.php');
+        exit;
+    }
+}
+
+
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -30,12 +69,16 @@
 </div>
 
 <!-- Message d'erreur -->
+<?php if (!empty($err)): ?>
 <div class="alert alert-error">
     Merci de corriger les erreurs suivantes :
     <ul>
-        <li>Le titre est obligatoire.</li>
+        <?php foreach ($err as $er):?>
+        <li><?=htmlspecialchars($er) ?></li>
+        <?php endforeach; ?>
     </ul>
 </div>
+<?php endif; ?>
 
 <!-- Formulaire -->
 <section class="card">
@@ -72,8 +115,9 @@
             <label for="formateur_id">Proposé par</label>
             <select id="formateur_id" name="formateur_id">
                 <option value="">— Choisir un formateur —</option>
-                <option value="1">Karim Alaoui</option>
-                <option value="2">Nadia Chraibi</option>
+                <?php foreach ($formateurs as $formateur): ?>
+                <option value=<?= htmlspecialchars($formateur['id'])?>><?= htmlspecialchars($formateur['user_name'])?></option>
+                <?php endforeach; ?>
             </select>
         </div>
 
