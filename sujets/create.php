@@ -1,4 +1,5 @@
 <?php 
+session_start();
 require '../config/database.php';
 
 $formateurs = $pdo->query('SELECT formateurs.id, formateurs.user_name FROM formateurs')->fetchAll();
@@ -29,9 +30,11 @@ if($_SERVER['REQUEST_METHOD'] === 'POST') {
         :titre, :categorie, :difficulte, :description, :formateur_id
         )');
         $stmt->execute([':titre' => $titre, ':categorie' => $categorie, ':difficulte' => $difficulte, ':description' => $description, ':formateur_id' => $formateur_id]);
+        $_SESSION['success'] = 'Le sujet a été ajouté avec succès.';
         header('Location: index.php');
         exit;
     }
+        $_SESSION['success'] = 'Ce sujet a déjà été présenté.';
 }
 
 

@@ -1,6 +1,7 @@
 <?php 
+session_start();
 require '../config/database.php';
-$sujets = $pdo->query('SELECT sujets.titre, sujets.categorie, sujets.difficulte, formateurs.user_name FROM sujets
+$sujets = $pdo->query('SELECT sujets.id, sujets.titre, sujets.categorie, sujets.difficulte, formateurs.user_name FROM sujets
 INNER JOIN formateurs ON formateurs.id = sujets.formateur_id')->fetchAll();
 ?>
 
@@ -36,10 +37,20 @@ INNER JOIN formateurs ON formateurs.id = sujets.formateur_id')->fetchAll();
 </div>
 
 <!-- Message de succès -->
-<div class="alert alert-success">Le sujet a bien été enregistré.</div>
+<?php if (isset($_SESSION['success'])): ?>
+    <div class="alert alert-success">
+        <?= htmlspecialchars($_SESSION['success']) ?>
+    </div>
+    <?php unset($_SESSION['success']); ?>
+<?php endif; ?>
 
 <!-- Message d'erreur -->
-<div class="alert alert-error">Ce sujet a déjà été présenté : il ne peut pas être supprimé.</div>
+<?php if (isset($_SESSION['error'])): ?>
+    <div class="alert alert-error">
+        <?= htmlspecialchars($_SESSION['error']) ?>
+    </div>
+    <?php unset($_SESSION['error']); ?>
+<?php endif; ?>
 
 <!-- Tableau des sujets -->
 <section class="card table-wrap">
@@ -71,7 +82,7 @@ INNER JOIN formateurs ON formateurs.id = sujets.formateur_id')->fetchAll();
                 <td><span class="badge badge-green"><?= htmlspecialchars($Difficulte)?></span></td>
                 <td><?= htmlspecialchars($sujet['user_name'])?></td>
                 <td class="actions">
-                    <a class="btn btn-light btn-sm" href="../sujets/edit.html?id=1">Modifier</a>
+                    <a class="btn btn-light btn-sm" href="../sujets/edit.php?id=<?=$sujet['id'] ?>">Modifier</a>
                     <form method="post" action="#">
                         <input type="hidden" name="id" value="1">
                         <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>
