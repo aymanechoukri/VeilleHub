@@ -1,9 +1,14 @@
 <?php 
 session_start();
 require '../config/database.php';
-$stmt = $pdo->prepare('DELETE FROM sujets WHERE id = :id');
-$stmt->execute([':id' => $_GET['id']]);
-$_SESSION['success'] = 'Le sujet a été supprimer avec succès.';
-header('Location: index.php');
-exit;
+$id = '';
+$err = [];
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $id = (int) trim($_POST['id']) ?? '';
+    $stmt = $pdo->prepare('DELETE FROM sujets WHERE id = :id');
+    $stmt->execute([':id' =>$id]);
+    $_SESSION['success'] = 'Le sujet a été supprimer avec succès.';
+    header('Location: index.php');
+    exit;
+}
 ?>

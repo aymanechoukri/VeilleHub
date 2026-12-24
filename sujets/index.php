@@ -83,9 +83,9 @@ INNER JOIN formateurs ON formateurs.id = sujets.formateur_id')->fetchAll();
                 <td><?= htmlspecialchars($sujet['user_name'])?></td>
                 <td class="actions">
                     <a class="btn btn-light btn-sm" href="../sujets/edit.php?id=<?=$sujet['id'] ?>">Modifier</a>
-                    <form method="post" action="#">
-                        <input type="hidden" name="id" value="1">
-                        <button class="btn btn-danger btn-sm" type="submit"><a href="../sujets/suprim.php?id=<?=$sujet['id'] ?>">Supprimer</a></button>
+                    <form method="post" action="suprim.php">
+                        <input type="hidden" name="id" value=<?=htmlspecialchars($sujet['id']) ?>>
+                        <button class="btn btn-danger btn-sm" type="submit">Supprimer</a></button>
                     </form>
                 </td>
             </tr>

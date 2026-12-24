@@ -1,3 +1,10 @@
+<?php
+require '../config/database.php';
+$apprenants = $pdo->query('SELECT id, user_name, email, classe FROM apprenants')->fetchAll();
+
+?>
+
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -37,40 +44,27 @@
     <table>
         <thead>
             <tr>
-                <th>Nom</th>
-                <th>Prénom</th>
+                <th>Full Name</th>
                 <th>Email</th>
                 <th>Classe</th>
                 <th>Actions</th>
             </tr>
         </thead>
         <tbody>
+            <?php foreach ($apprenants as $apprenant): ?>
             <tr>
-                <td>Idrissi</td>
-                <td>Salma</td>
-                <td>salma.idrissi@example.com</td>
-                <td><span class="badge">A1</span></td>
+                <td><?=htmlspecialchars($apprenant['user_name']) ?></td>
+                <td><?=htmlspecialchars($apprenant['email']) ?></td>
+                <td><span class="badge"><?=htmlspecialchars($apprenant['classe']) ?></span></td>
                 <td class="actions">
-                    <a class="btn btn-light btn-sm" href="../apprenants/edit.php?id=1">Modifier</a>
-                    <form method="post" action="#">
-                        <input type="hidden" name="id" value="1">
+                    <a class="btn btn-light btn-sm" href="../apprenants/edit.php?<?=$apprenant['id'] ?>">Modifier</a>
+                    <form method="post" action="suprim.php">
+                        <input type="hidden" name="id" value=<?=$apprenant['id'] ?>>
                         <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>
                     </form>
                 </td>
             </tr>
-            <tr>
-                <td>Amrani</td>
-                <td>Yassine</td>
-                <td>yassine.amrani@example.com</td>
-                <td><span class="badge">A1</span></td>
-                <td class="actions">
-                    <a class="btn btn-light btn-sm" href="../apprenants/edit.php?id=2">Modifier</a>
-                    <form method="post" action="#">
-                        <input type="hidden" name="id" value="2">
-                        <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>
-                    </form>
-                </td>
-            </tr>
+            <?php endforeach; ?>
         </tbody>
     </table>
 </section>
