@@ -1,3 +1,40 @@
+<?php 
+session_start();
+require '../config/database.php';
+$error = [];
+$fUllName = '';
+$email = '';
+$classe = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+$fullName = trim($_POST['fullName'] ?? '');
+$email = trim($_POST['email'] ?? '');
+$classe = trim($_POST['classe'] ?? '');
+
+    if($fullName === '') $error['fullName'] = 'le nom est obligatoire.';
+    if($email === '') $error['email'] = 'le email est obligatoire.';
+    if($classe === '') $error['classe'] = 'le classe est obligatoire.';
+
+    $stmt = $pdo->prepare('SELECT email FROM apprenants WHERE email = :emaill');
+    $stmt->execute([':emaill' => $email]);
+    $result =  $stmt->fetch();
+
+    if($result) {
+        $error['err'] = 'Cette adresse e-mail est déjà utilisée.';
+    }elseif(empty($error)) {
+            $stmt = $pdo->prepare('INSERT INTO apprenants (user_name, email, classe)
+            VALUES (:fullName, :email, :classe)');
+            $stmt->execute([':fullName' => $fullName, ':email' => $email, ':classe' => $classe]);
+            $_SESSION['success'] = 'Le apprenant a été ajoute avec succès.';
+            header('Location: index.php');
+            exit;
+        }
+    }
+
+?>
+
+
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -30,24 +67,25 @@
 </div>
 
 <!-- Message d'erreur -->
+ <?php if(!empty($error)): ?>
 <div class="alert alert-error">
     Merci de corriger les erreurs suivantes :
     <ul>
-        <li>L'adresse email n'est pas valide.</li>
+        <?php foreach ($error as $message): ?>
+        <li><?=htmlspecialchars($message) ?></li>
+        <?php endforeach; ?>
     </ul>
 </div>
+<?php endif; ?>
 
 <!-- Formulaire -->
 <section class="card">
     <form class="form" method="post" action="" novalidate>
         <div class="form-row">
+
             <div>
-                <label for="nom">Nom</label>
-                <input type="text" id="nom" name="nom" value="">
-            </div>
-            <div>
-                <label for="prenom">Prénom</label>
-                <input type="text" id="prenom" name="prenom" value="">
+                <label for="fullName">Full Name</label>
+                <input type="text" id="fullName" name="fullName" value="">
             </div>
         </div>
 
