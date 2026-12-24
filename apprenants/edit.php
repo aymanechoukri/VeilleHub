@@ -1,3 +1,33 @@
+<?php 
+require '../config/database.php';
+$stmt = $pdo->prepare('SELECT user_name, email, classe FROM apprenants WHERE id = :id');
+$stmt->execute([':id' => $_GET['id']]);
+$id = (int) $_GET['id'];
+$apprenat = $stmt->fetch();
+$error = [];
+$fUllName = '';
+$email = '';
+$classe = '';
+if($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $fUllName = trim($_POST['fullName'] ?? '');
+    $email = trim($_POST['email'] ?? '');
+    $classe = trim($_POST['classe'] ?? '');
+
+    if($fUllName === '') $error['fullName'] = 'le nom est obligatoire.';
+    if($email === '') $error['email'] = 'le email est obligatoire.';
+    if($classe === '') $error['classe'] = 'le classe est obligatoire.';
+
+    if(empty($error)) {
+        $stmt2 = $pdo->prepare('UPDATE apprenants 
+        SET user_name = :fullName, email = :email, classe = :classe  where id = :id');
+        $stmt2->execute([':fullName' => $fUllName, ':email' => $email, ':classe' => $classe , ':id' => $id ]);
+        header('Location: index.php');
+        exit;
+    }
+}
+?>
+
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -36,23 +66,19 @@
 
         <div class="form-row">
             <div>
-                <label for="nom">Nom</label>
-                <input type="text" id="nom" name="nom" value="Idrissi">
-            </div>
-            <div>
-                <label for="prenom">Prénom</label>
-                <input type="text" id="prenom" name="prenom" value="Salma">
+                <label for="fullName">Full Name</label>
+            <input type="text" id="fullName" name="fullName" value=<?=$apprenat['user_name']?>>
             </div>
         </div>
 
         <div>
             <label for="email">Email</label>
-            <input type="email" id="email" name="email" value="salma.idrissi@example.com">
+            <input type="email" id="email" name="email" value=<?=$apprenat['email']?>>
         </div>
 
         <div>
             <label for="classe">Classe</label>
-            <input type="text" id="classe" name="classe" value="A1">
+            <input type="text" id="classe" name="classe" value=<?=$apprenat['classe']?>>
         </div>
 
         <div class="form-actions">
