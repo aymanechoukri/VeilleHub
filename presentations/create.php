@@ -1,3 +1,44 @@
+<?php
+require '../config/database.php';
+$apprenants = $pdo->query('SELECT id, user_name FROM apprenants')->fetchAll();
+$sujets = $pdo->query('SELECT id, titre FROM sujets')->fetchAll();
+$error = [];
+$apprenant = '';
+$sujet = '';
+$date = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $apprenant = trim($_POST['apprenant_id'] ?? '');
+    $sujet = trim($_POST['sujet_id'] ?? '');
+    $date = trim($_POST['date_presentation'] ?? '');
+
+    if($apprenant === '') $error['apprenant_id'] = 'le apprenant est obligatoire';
+    if($sujet === '') $error['sujet_id'] = 'le sujet est obligatoire';
+    if($date === '') $error['date_presentation'] = 'le date est obligatoire';
+
+    if(empty($error)) {
+     try {  $stmt = $pdo->prepare('INSERT INTO presentations (apprenant_id, sujet_id, date_presentation) 
+        VALUES(:apprenant_id, :sujet_id, :date_presentation)');
+   
+        $stmt->execute([
+            ':apprenant_id' => (int)$apprenant,
+            ':sujet_id' => (int)$sujet,
+            ':date_presentation' => $date,
+        ]);
+        $_SESSION['success'] = 'Le presentation a été ajoute avec succès.';
+        header('Location: index.php');
+        exit;
+    }catch(PDOexception $e){
+      echo 'err' .$e->getMessage();
+    }
+    
+    }
+}
+
+?>
+
+
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -30,12 +71,16 @@
 </div>
 
 <!-- Message d'erreur -->
+<?php if(!empty($error)): ?>
 <div class="alert alert-error">
     Merci de corriger les erreurs suivantes :
     <ul>
-        <li>Cet apprenant a déjà présenté ce sujet.</li>
+        <?php foreach($error as $message):?>
+        <li><?=htmlspecialchars($message) ?></li>
+        <?php endforeach;?>
     </ul>
 </div>
+<?php endif;?>
 
 <!-- Formulaire -->
 <section class="card">
@@ -45,16 +90,18 @@
                 <label for="apprenant_id">Apprenant</label>
                 <select id="apprenant_id" name="apprenant_id">
                     <option value="">— Choisir un apprenant —</option>
-                    <option value="1">Salma Idrissi</option>
-                    <option value="2">Yassine Amrani</option>
+                    <?php foreach ($apprenants as $apprenant): ?>
+                    <option value=<?=$apprenant['id']?>><?=htmlspecialchars($apprenant['user_name'])?></option>
+                    <?php endforeach; ?>
                 </select>
             </div>
             <div>
                 <label for="sujet_id">Sujet</label>
                 <select id="sujet_id" name="sujet_id">
                     <option value="">— Choisir un sujet —</option>
-                    <option value="1">Docker pour les débutants</option>
-                    <option value="2">Les jointures SQL</option>
+                    <?php foreach ($sujets as $sujet): ?>
+                    <option value=<?= $sujet['id']?>><?=htmlspecialchars($sujet['titre'])?>></option>
+                    <?php endforeach; ?>
                 </select>
             </div>
         </div>
