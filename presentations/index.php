@@ -42,8 +42,12 @@ $presentations = $stmt->fetchAll();
 </div>
 
 <!-- Message de succès -->
-<div class="alert alert-success">La présentation a bien été enregistrée.</div>
-
+<?php if (isset($_SESSION['success'])): ?>
+    <div class="alert alert-success">
+        <?= htmlspecialchars($_SESSION['success']) ?>
+    </div>
+    <?php unset($_SESSION['success']); ?>
+<?php endif; ?>
 <!-- Tableau des présentations -->
 <section class="card table-wrap">
     <table>

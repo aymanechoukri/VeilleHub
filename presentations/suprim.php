@@ -8,6 +8,7 @@ if($_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt->execute([
         ':id' => $id,
     ]);
+    $_SESSION['success'] = 'Le sujet a été supprimme avec succès.';
     header('Location: index.php');
     exit;
 }

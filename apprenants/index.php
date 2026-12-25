@@ -37,8 +37,12 @@ $apprenants = $pdo->query('SELECT id, user_name, email, classe FROM apprenants')
 </div>
 
 <!-- Message de succès -->
-<div class="alert alert-success">L'apprenant a bien été enregistré.</div>
-
+<?php if (isset($_SESSION['success'])): ?>
+    <div class="alert alert-success">
+        <?= htmlspecialchars($_SESSION['success']) ?>
+    </div>
+    <?php unset($_SESSION['success']); ?>
+<?php endif; ?>
 <!-- Tableau des apprenants -->
 <section class="card table-wrap">
     <table>

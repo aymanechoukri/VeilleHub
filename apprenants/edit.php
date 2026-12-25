@@ -21,6 +21,7 @@ if($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt2 = $pdo->prepare('UPDATE apprenants 
         SET user_name = :fullName, email = :email, classe = :classe  where id = :id');
         $stmt2->execute([':fullName' => $fUllName, ':email' => $email, ':classe' => $classe , ':id' => $id ]);
+        $_SESSION['success'] = 'Le apprenant a été modifié avec succès.';
         header('Location: index.php');
         exit;
     }

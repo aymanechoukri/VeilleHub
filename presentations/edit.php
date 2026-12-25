@@ -29,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ':note' => $note,
             ':feedback' => $feedback
         ]);
-        $_SESSION['success'] = 'Le presentation a été ajoute avec succès.';
+        $_SESSION['success'] = 'Le presentation a été modifié avec succès.';
         header('Location: index.php');
         exit;    
     }
