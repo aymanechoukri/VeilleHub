@@ -1,3 +1,43 @@
+<?php 
+require '../config/database.php';
+$id = $_GET['id'];
+$stmt = $pdo->prepare('SELECT presentations.id, presentations.date_presentation, presentations.note, presentations.feedback,
+apprenants.user_name, sujets.titre FROM presentations
+INNER JOIN sujets ON presentations.sujet_id = sujets.id 
+INNER JOIN apprenants ON apprenants.id = presentations.apprenant_id WHERE presentations.id = :id ');
+$stmt->execute([
+    ':id' => $id
+]);
+$presentation = $stmt->fetch();
+
+$error = [];
+$note = '';
+$feedback = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $note = trim($_POST['note'] ?? '');
+    $feedback = trim($_POST['feedback'] ?? '');
+
+    if($note === '') $error['note'] = 'le note est obligatoire';
+    if($feedback === '') $error['feedback'] = 'le feedback est obligatoire';
+
+    if(empty($error)) {
+        $stmt = $pdo->prepare('UPDATE presentations SET
+        note = :note, feedback = :feedback WHERE id = :id');
+        $stmt->execute([
+            ':id' => $id,
+            ':note' => $note,
+            ':feedback' => $feedback
+        ]);
+        $_SESSION['success'] = 'Le presentation a été ajoute avec succès.';
+        header('Location: index.php');
+        exit;    
+    }
+}
+?>
+
+
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -30,12 +70,16 @@
 </div>
 
 <!-- Message d'erreur -->
+ <?php if (!empty($error)):?>
 <div class="alert alert-error">
     Merci de corriger les erreurs suivantes :
     <ul>
-        <li>La note doit être un nombre entre 0 et 20.</li>
+        <?php foreach ($error as $message): ?>
+        <li><?=htmlspecialchars($message)?></li>
+        <?php endforeach;?>
     </ul>
 </div>
+<?php endif;?>
 
 <!-- Formulaire -->
 <section class="card">
@@ -45,17 +89,17 @@
         <div class="form-row">
             <div>
                 <label>Apprenant</label>
-                <div class="readonly">Yassine Amrani</div>
+                <div class="readonly"><?=htmlspecialchars($presentation['user_name'])?></div>
             </div>
             <div>
                 <label>Sujet</label>
-                <div class="readonly">Les jointures SQL</div>
+                <div class="readonly"><?=htmlspecialchars($presentation['titre'])?></div>
             </div>
         </div>
 
         <div>
             <label>Date</label>
-            <div class="readonly">22/12/2026</div>
+            <div class="readonly"><?=htmlspecialchars($presentation['date_presentation'])?></div>
         </div>
 
         <div>
